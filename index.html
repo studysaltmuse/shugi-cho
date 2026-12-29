@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>祝儀帖（Shūgi-chō）— 冠婚葬祭の相場・表書き・水引と台帳</title>
+<meta name="description" content="結婚祝い・出産祝い・香典などの相場、表書き、水引の選び方を引ける帖。出した記録の台帳と、作法を覚える10問稽古つき。">
+<meta name="theme-color" content="#f7f2e7">
+<style>
+:root{
+  --surface:#f7f2e7; --surface-2:#fffdf7; --surface-3:#efe6d4;
+  --ink:#2b2620; --ink-2:#5c5344; --outline:#d8cbb2;
+  --shu:#b33a2b; --shu-dark:#8f2c20; --kin:#a67c2e; --ai:#2e4a62;
+  --ok:#2e6b34; --ng:#b33a2b;
+  --r-s:8px; --r-m:12px; --r-l:16px;
+  --shadow:0 1px 2px rgba(90,70,30,.10),0 6px 18px rgba(90,70,30,.10);
+}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--surface);color:var(--ink);
+  font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI","Noto Sans JP",sans-serif;
+  line-height:1.65;font-size:16px}
+.serif{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
+a{color:var(--ai)}
+button,input,select,textarea{font:inherit}
+:focus-visible{outline:3px solid var(--ai);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-999px;top:0;background:var(--ink);color:#fff;padding:12px 16px;z-index:9}
+.skip:focus{left:8px;top:8px}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px 64px}
+header{padding:28px 0 8px;text-align:center}
+h1{font-size:2.2rem;margin:0;letter-spacing:.14em}
+h1 .en{display:block;font-size:.8rem;letter-spacing:.28em;color:var(--ink-2);margin-top:4px;font-weight:400}
+.lede{color:var(--ink-2);margin:10px auto 0;max-width:34em}
+.mizuhiki-band{margin:18px auto 4px;max-width:560px}
+.mizuhiki-band svg{width:100%;height:auto;display:block}
+.mizuhiki-cap{text-align:center;color:var(--ink-2);font-size:.9rem;margin:2px 0 0}
+.status{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 4px}
+.status .pill{background:var(--surface-2);border:1px solid var(--outline);border-radius:999px;
+  padding:6px 14px;font-size:.92rem}
+.status b{font-variant-numeric:tabular-nums}
+nav.tabs{display:flex;gap:6px;justify-content:center;margin:20px 0 0;flex-wrap:wrap}
+nav.tabs button{min-height:48px;padding:10px 20px;border:1px solid var(--outline);background:var(--surface-2);
+  border-radius:999px;cursor:pointer;color:var(--ink)}
+nav.tabs button[aria-selected="true"]{background:var(--ink);color:#f7f2e7;border-color:var(--ink)}
+section.panel{margin-top:20px}
+.card{background:var(--surface-2);border:1px solid var(--outline);border-radius:var(--r-l);
+  box-shadow:var(--shadow);padding:20px}
+h2{font-size:1.25rem;margin:0 0 4px;letter-spacing:.06em}
+.sub{color:var(--ink-2);margin:0 0 16px;font-size:.95rem}
+.occ-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.occ-grid button{min-height:64px;border:1px solid var(--outline);background:var(--surface);
+  border-radius:var(--r-m);cursor:pointer;padding:10px;text-align:left;color:var(--ink)}
+.occ-grid button .t{font-weight:700;display:block}
+.occ-grid button .k{font-size:.82rem;color:var(--ink-2)}
+.occ-grid button[aria-pressed="true"]{border-color:var(--shu);box-shadow:inset 0 0 0 1px var(--shu);background:#fdf3ec}
+.occ-grid button.cho[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:#f0eee9}
+.rel-row{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.rel-row button{min-height:48px;padding:8px 16px;border-radius:999px;border:1px solid var(--outline);
+  background:var(--surface-2);cursor:pointer;color:var(--ink)}
+.rel-row button[aria-pressed="true"]{background:var(--ai);color:#fff;border-color:var(--ai)}
+.answer{margin-top:18px;border-top:1px solid var(--outline);padding-top:16px}
+.amount{font-size:1.9rem;font-weight:700;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.amount small{font-size:.95rem;color:var(--ink-2);font-weight:400}
+.kv{display:grid;grid-template-columns:7.5em 1fr;gap:6px 14px;margin:14px 0 0}
+.kv dt{color:var(--ink-2);font-size:.92rem}
+.kv dd{margin:0}
+.omote{font-size:1.3rem;letter-spacing:.3em}
+.note{background:var(--surface-3);border-radius:var(--r-m);padding:12px 16px;margin-top:16px;font-size:.95rem}
+.disclaimer{color:var(--ink-2);font-size:.88rem;margin-top:12px}
+form.ledger{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+form.ledger label{display:block;font-size:.9rem;color:var(--ink-2)}
+form.ledger input,form.ledger select{width:100%;min-height:48px;margin-top:4px;padding:8px 12px;
+  border:1px solid var(--outline);border-radius:var(--r-s);background:#fff;color:var(--ink)}
+form.ledger .full{grid-column:1/-1}
+.btn{min-height:48px;padding:10px 22px;border-radius:999px;border:1px solid var(--ink);
+  background:var(--ink);color:#f7f2e7;cursor:pointer}
+.btn.ghost{background:var(--surface-2);color:var(--ink);border-color:var(--outline)}
+.btn:active{transform:translateY(1px)}
+.err{color:var(--ng);min-height:1.5em;margin:8px 0 0;font-size:.95rem}
+.totals{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.totals .pill{background:var(--surface-3);border-radius:999px;padding:6px 14px;font-size:.92rem}
+.totals b{font-variant-numeric:tabular-nums}
+ul.entries{list-style:none;margin:16px 0 0;padding:0}
+ul.entries li{display:flex;gap:12px;align-items:baseline;padding:12px 4px;border-top:1px solid var(--outline)}
+ul.entries .d{color:var(--ink-2);font-size:.88rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+ul.entries .who{font-weight:700}
+ul.entries .occ{color:var(--ink-2);font-size:.9rem}
+ul.entries .memo{color:var(--ink-2);font-size:.9rem;display:block}
+ul.entries .amt{margin-left:auto;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+ul.entries .del{min-width:48px;min-height:48px;border:1px solid var(--outline);background:var(--surface-2);
+  border-radius:var(--r-s);cursor:pointer;color:var(--ink-2)}
+.empty{color:var(--ink-2);text-align:center;padding:28px 12px;border:1px dashed var(--outline);
+  border-radius:var(--r-m);margin-top:16px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.toolbar input[type="search"]{min-height:48px;padding:8px 12px;border:1px solid var(--outline);
+  border-radius:999px;background:#fff;flex:1;min-width:160px;color:var(--ink)}
+.quiz-q{font-size:1.15rem;margin:0 0 16px}
+.choices{display:grid;gap:10px}
+.choices button{min-height:56px;text-align:left;padding:12px 16px;border:1px solid var(--outline);
+  background:var(--surface);border-radius:var(--r-m);cursor:pointer;color:var(--ink)}
+.choices button.correct{border-color:var(--ok);background:#eef5ee;box-shadow:inset 0 0 0 1px var(--ok)}
+.choices button.wrong{border-color:var(--ng);background:#fbf0ee;box-shadow:inset 0 0 0 1px var(--ng)}
+.choices button:disabled{cursor:default;opacity:.92}
+.feedback{margin-top:14px;min-height:3em}
+.progress{color:var(--ink-2);font-size:.92rem;margin:0 0 8px;font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#f7f2e7;
+  border-radius:999px;padding:10px 18px;display:none;gap:14px;align-items:center;z-index:8;box-shadow:var(--shadow)}
+.toast.show{display:flex}
+.toast button{background:none;border:none;color:#ffd9a8;cursor:pointer;min-height:48px;padding:4px 8px;font-weight:700}
+footer{margin-top:36px;text-align:center;color:var(--ink-2);font-size:.9rem}
+footer a{display:inline-block;padding:12px 8px;min-height:48px}
+@media (max-width:560px){
+  h1{font-size:1.8rem}
+  form.ledger{grid-template-columns:1fr}
+  .kv{grid-template-columns:6em 1fr}
+  ul.entries{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">本文へ</a>
+<div class="wrap">
+<header>
+  <h1 class="serif">祝儀帖<span class="en">SHŪGI-CHŌ — CEREMONIAL GIFT LEDGER</span></h1>
+  <p class="lede">冠婚葬祭の相場・表書き・水引を引いて、出した記録を台帳に残す帖。作法は稽古で覚えられます。</p>
+  <div class="mizuhiki-band" aria-hidden="true"><svg id="mizuhikiSvg" viewBox="0 0 560 92" role="img"></svg></div>
+  <p class="mizuhiki-cap" id="mizuhikiCap"></p>
+  <div class="status" aria-label="あなたの記録">
+    <span class="pill">位 <b id="stRank">—</b></span>
+    <span class="pill">台帳 <b id="stLedger">0</b> 件</span>
+    <span class="pill">稽古の正解 <b id="stQuiz">0</b></span>
+    <span class="pill">自己ベスト <b id="stBest">—</b></span>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="帖の切り替え">
+    <button role="tab" id="tab-lookup" aria-selected="true" aria-controls="panel-lookup">相場を引く</button>
+    <button role="tab" id="tab-ledger" aria-selected="false" aria-controls="panel-ledger">台帳</button>
+    <button role="tab" id="tab-quiz" aria-selected="false" aria-controls="panel-quiz">作法の稽古</button>
+  </nav>
+</header>
+
+<main id="main">
+<section class="panel" id="panel-lookup" role="tabpanel" aria-labelledby="tab-lookup">
+  <div class="card">
+    <h2 class="serif">相場を引く</h2>
+    <p class="sub">場面と相手との関係を選ぶと、金額の目安・表書き・水引・気をつける点が出ます。</p>
+    <div class="occ-grid" id="occGrid" role="group" aria-label="場面"></div>
+    <div class="rel-row" id="relRow" role="group" aria-label="相手との関係"></div>
+    <div class="answer" id="answer" aria-live="polite"></div>
+    <p class="disclaimer">相場は一般的な目安です。地域・家風・相手との付き合い方で変わります。以前もらった額や、周りの人と揃えることも大切な判断材料です。</p>
+  </div>
+</section>
+
+<section class="panel" id="panel-ledger" role="tabpanel" aria-labelledby="tab-ledger" hidden>
+  <div class="card">
+    <h2 class="serif">出した記録の台帳</h2>
+    <p class="sub">誰に・何の折に・いくら出したかを残しておくと、次の折に迷いません。記録はこのブラウザに保存されます。</p>
+    <form class="ledger" id="ledgerForm" novalidate>
+      <label>日付<input type="date" id="fDate" required></label>
+      <label>相手<input type="text" id="fWho" placeholder="例：田中さん" maxlength="40" required></label>
+      <label>場面<select id="fOcc"></select></label>
+      <label>金額（円）<input type="number" id="fAmount" min="0" step="1000" inputmode="numeric" placeholder="30000" required></label>
+      <label class="full">メモ（任意）<input type="text" id="fMemo" placeholder="例：連名で出した／お返しはタオル" maxlength="80"></label>
+      <div class="full"><button class="btn" type="submit">台帳に記す</button>
+      <p class="err" id="formErr" role="alert"></p></div>
+    </form>
+    <div class="totals" id="totals"></div>
+    <div class="toolbar">
+      <input type="search" id="search" placeholder="相手・メモで探す" aria-label="台帳を検索">
+      <button class="btn ghost" id="exportBtn" type="button">JSONを書き出す</button>
+      <button class="btn ghost" id="importBtn" type="button">JSONを読み込む</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+    <div id="entriesBox"></div>
+  </div>
+</section>
+
+<section class="panel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+  <div class="card">
+    <h2 class="serif">作法の稽古</h2>
+    <p class="sub">表書き・水引・相場を問う10問。間違えた場面は次に優先して出ます。</p>
+    <div id="quizBox"></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <a href="https://studysaltmuse.github.io/">工房へ戻る</a>
+  <a href="https://github.com/studysaltmuse/shugi-cho">コード</a>
+</footer>
+</div>
+<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastUndo" type="button">取り消す</button></div>
+
+<script id="logic">
+"use strict";
+const OCCASIONS=[
+ {id:"wedding",name:"結婚祝い",kind:"kei",omote:"寿（または御結婚御祝）",mizuhiki:"結び切り・紅白（金銀でも可）",
+  note:"「割れる」偶数は避け、3万・5万など奇数が基本。2万円は近年「ペア」の意味で使われることもありますが、目上の方には避けるのが無難。4・9のつく額も避けます。お札は新札で、肖像が表に来る向きに。",
+  rels:[["友人・同僚",30000,30000],["上司",30000,50000],["部下",30000,30000],["親族",50000,100000],["兄弟姉妹",50000,100000],["いとこ",30000,50000]]},
+ {id:"baby",name:"出産祝い",kind:"kei",omote:"御出産御祝（または御祝）",mizuhiki:"蝶結び・紅白",
+  note:"何度あってもよい慶事なので蝶結び。生後1か月ごろ（お宮参りの頃）までに。安産祈願のお祝いは「帯祝い」として妊娠5か月頃に渡すこともあります。",
+  rels:[["友人",5000,10000],["同僚（連名も）",3000,5000],["親族",10000,30000],["兄弟姉妹",10000,30000]]},
+ {id:"school",name:"入学・卒業祝い",kind:"kei",omote:"御入学御祝／御卒業御祝",mizuhiki:"蝶結び・紅白",
+  note:"進学の段階が上がるほど少し厚めに。現金を渡すときは、のし袋の表書きに「御入学御祝」と書きます。お年玉と混同しないよう、入学の少し前に渡すのが一般的です。",
+  rels:[["甥・姪（小中）",5000,10000],["甥・姪（高大）",10000,30000],["友人の子",3000,5000],["孫",10000,50000]]},
+ {id:"house",name:"新築・引越祝い",kind:"kei",omote:"御新築御祝／御引越御祝",mizuhiki:"蝶結び・紅白（新築は結び切りも）",
+  note:"火事を連想させる赤い品や、踏むもの（スリッパ・敷物）は避けるのが昔からの作法。現金を包むなら新築は結び切り、引越は蝶結びが目安です。",
+  rels:[["友人",5000,10000],["同僚",3000,5000],["親族",10000,30000],["兄弟姉妹",10000,30000]]},
+ {id:"recovery",name:"快気祝い",kind:"kei",omote:"快気祝（または内祝）",mizuhiki:"結び切り・紅白",
+  note:"病気は「二度と繰り返さない」よう結び切り。お見舞いをいただいた方へ、全快後に半返し〜3分の1返しが目安。退院後すぐではなく、体調が戻ってから送ります。",
+  rels:[["お見舞いをくれた方へ（半返し目安）",3000,10000],["親族へ",5000,20000]]},
+ {id:"koden",name:"香典",kind:"cho",omote:"御霊前（仏式・四十九日前）／御香典",mizuhiki:"結び切り・黒白（双銀）",
+  note:"お札は新札を避け、用意していた感を出さないのが作法。4・9のつく額は避けます。神式は「御玉串料」、キリスト教は「御花料」。袱紗は紺・灰・紫などの地味な色で、慶事用と使い分けます。",
+  rels:[["友人・同僚",5000,10000],["上司",5000,10000],["近所・知人",3000,5000],["親族",10000,50000],["兄弟姉妹",30000,50000],["取引先",5000,10000]]},
+ {id:"houyou",name:"法要の御仏前",kind:"cho",omote:"御仏前（または御供物料）",mizuhiki:"結び切り・黒白／黄白",
+  note:"四十九日を過ぎたら「御霊前」ではなく「御仏前」。供花や供物を用意する場合は、その分を差し引いて包むこともあります。会食に招かれたら少し厚めに。",
+  rels:[["親族",5000,10000],["友人・知人",3000,5000],["会食に招かれた場合",10000,20000]]},
+ {id:"season",name:"お中元・お歳暮",kind:"season",omote:"御中元／御歳暮",mizuhiki:"蝶結び・紅白（のし紙）",
+  note:"お中元は7月上旬〜7月15日頃（関西は8月15日頃まで）、お歳暮は12月1日〜12月20日頃。品物が基本で、現金は避けるのが一般的。目上の方へのお年賀は「御年賀」として元日〜1月7日頃に。",
+  rels:[["上司",3000,5000],["取引先",5000,10000],["親族",3000,5000],["お世話になった方",3000,10000]]}
+];
+const RANKS=[[0,"見習い"],[10,"心得あり"],[30,"作法通"],[70,"慶弔の達人"],[140,"礼法の指南役"],[250,"祝儀帖の主"]];
+function rankFor(points){let r=RANKS[0][1];for(const[t,n]of RANKS)if(points>=t)r=n;return r;}
+function yen(n){return n.toLocaleString("ja-JP")+"円";}
+function amountLabel(min,max){return min===max?yen(min):yen(min)+" 〜 "+yen(max);}
+function occById(id){return OCCASIONS.find(o=>o.id===id)||null;}
+function sanitizeState(raw){
+  const s={entries:[],quizCorrect:0,quizBest:null,weak:{}};
+  if(!raw||typeof raw!=="object")return s;
+  if(Array.isArray(raw.entries)){
+    for(const e of raw.entries.slice(0,1000)){
+      if(!e||typeof e!=="object")continue;
+      const who=typeof e.who==="string"?e.who.trim().slice(0,40):"";
+      const date=typeof e.date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)?e.date:"";
+      const occ=occById(e.occ)?e.occ:"";
+      const amount=Number.isFinite(e.amount)?Math.max(0,Math.min(10000000,Math.round(e.amount))):-1;
+      if(!who||!date||!occ||amount<0)continue;
+      s.entries.push({id:typeof e.id==="string"&&e.id?e.id:"e"+Math.random().toString(36).slice(2,9),
+        date,who,occ,amount,memo:typeof e.memo==="string"?e.memo.slice(0,80):""});
+    }
+  }
+  if(Number.isFinite(raw.quizCorrect))s.quizCorrect=Math.max(0,Math.min(100000,Math.floor(raw.quizCorrect)));
+  if(Number.isFinite(raw.quizBest))s.quizBest=Math.max(0,Math.min(10,Math.floor(raw.quizBest)));
+  if(raw.weak&&typeof raw.weak==="object")
+    for(const o of OCCASIONS)if(Number.isFinite(raw.weak[o.id]))s.weak[o.id]=Math.max(0,Math.min(20,Math.floor(raw.weak[o.id])));
+  return s;
+}
+function totalsByYear(entries,year){
+  let sum=0,count=0;
+  for(const e of entries)if(e.date.startsWith(String(year))){sum+=e.amount;count++;}
+  return {sum,count};
+}
+function buildQuiz(weak,rng){
+  rng=rng||Math.random;
+  const pool=[];
+  for(const o of OCCASIONS){
+    const w=1+(weak&&weak[o.id]?Math.min(3,weak[o.id]):0);
+    for(let i=0;i<w;i++)pool.push(o);
+  }
+  const qs=[],used=new Set();
+  let guard=0;
+  while(qs.length<10&&guard++<500){
+    const o=pool[Math.floor(rng()*pool.length)];
+    const type=["omote","mizuhiki","amount"][Math.floor(rng()*3)];
+    const key=o.id+":"+type+":"+(type==="amount"?Math.floor(rng()*o.rels.length):"");
+    if(used.has(key))continue;
+    used.add(key);
+    if(type==="omote"){
+      const wrong=shuffle(OCCASIONS.filter(x=>x.id!==o.id),rng).slice(0,3).map(x=>x.omote);
+      qs.push({occ:o.id,q:"「"+o.name+"」の表書きとして正しいのは？",choices:shuffle([o.omote,...wrong],rng),answer:o.omote,
+        why:o.name+"は「"+o.omote+"」と書きます。"});
+    }else if(type==="mizuhiki"){
+      const opts=[...new Set(OCCASIONS.map(x=>x.mizuhiki))].filter(m=>m!==o.mizuhiki);
+      const wrong=shuffle(opts,rng).slice(0,3);
+      qs.push({occ:o.id,q:"「"+o.name+"」の水引は？",choices:shuffle([o.mizuhiki,...wrong],rng),answer:o.mizuhiki,
+        why:o.name+"は「"+o.mizuhiki+"」です。"});
+    }else{
+      const rel=o.rels[Math.floor(rng()*o.rels.length)];
+      const correct=amountLabel(rel[1],rel[2]);
+      const wrongSet=new Set();
+      while(wrongSet.size<3){
+        const other=OCCASIONS[Math.floor(rng()*OCCASIONS.length)];
+        const r2=other.rels[Math.floor(rng()*other.rels.length)];
+        const lab=amountLabel(r2[1],r2[2]);
+        if(lab!==correct)wrongSet.add(lab);
+      }
+      qs.push({occ:o.id,q:"「"+o.name+"」を"+rel[0]+"に出すときの相場の目安は？",
+        choices:shuffle([correct,...wrongSet],rng),answer:correct,
+        why:o.name+"（"+rel[0]+"）の目安は"+correct+"です。"});
+    }
+  }
+  return qs;
+}
+function shuffle(a,rng){const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;}
+if(typeof module!=="undefined")module.exports={OCCASIONS,RANKS,rankFor,yen,amountLabel,occById,sanitizeState,totalsByYear,buildQuiz};
+</script>
+<script>
+"use strict";
+const KEY="shugi-cho-v1";
+let state=sanitizeState(null);
+try{state=sanitizeState(JSON.parse(localStorage.getItem(KEY)||"null"));}catch(e){}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(state));return true;}
+  catch(e){showToast("保存できませんでした。ブラウザの空き容量を確認してください。",null);return false;}
+}
+const $=id=>document.getElementById(id);
+let selOcc="wedding",selRel=0;
+
+/* 水引の帯：場面の種類で色が変わる */
+function drawMizuhiki(kind,label){
+  const cols=kind==="cho"?["#3a3630","#f4f1ea"]:["#b33a2b","#f4f1ea"];
+  let paths="";
+  for(let i=0;i<5;i++){
+    const y=26+i*10,c=cols[i%2];
+    paths+='<path d="M6 '+y+' C 150 '+(y-14)+', 210 '+(y+16)+', 280 46 C 350 '+(y-16)+', 410 '+(y+14)+', 554 '+y+
+      '" fill="none" stroke="'+c+'" stroke-width="5" stroke-linecap="round"/>';
+  }
+  const knot='<circle cx="280" cy="46" r="17" fill="none" stroke="'+(kind==="cho"?"#3a3630":"#a67c2e")+'" stroke-width="5"/>'+
+    '<circle cx="280" cy="46" r="6" fill="'+(kind==="cho"?"#3a3630":"#b33a2b")+'"/>';
+  $("mizuhikiSvg").innerHTML=paths+knot;
+  $("mizuhikiCap").textContent=label;
+}
+
+/* タブ */
+const tabs=[["lookup"],["ledger"],["quiz"]];
+for(const [name] of tabs){
+  $("tab-"+name).addEventListener("click",()=>{
+    for(const [n] of tabs){
+      $("tab-"+n).setAttribute("aria-selected",n===name?"true":"false");
+      $("panel-"+n).hidden=n!==name;
+    }
+  });
+}
+
+/* 相場を引く */
+function renderLookup(){
+  const grid=$("occGrid");grid.innerHTML="";
+  for(const o of OCCASIONS){
+    const b=document.createElement("button");b.type="button";
+    if(o.kind==="cho")b.className="cho";
+    b.setAttribute("aria-pressed",o.id===selOcc?"true":"false");
+    b.innerHTML='<span class="t"></span><span class="k"></span>';
+    b.querySelector(".t").textContent=o.name;
+    b.querySelector(".k").textContent=o.kind==="cho"?"弔事":o.kind==="season"?"季節の挨拶":"慶事";
+    b.addEventListener("click",()=>{selOcc=o.id;selRel=0;renderLookup();});
+    grid.appendChild(b);
+  }
+  const o=occById(selOcc);
+  const row=$("relRow");row.innerHTML="";
+  o.rels.forEach((r,i)=>{
+    const b=document.createElement("button");b.type="button";b.textContent=r[0];
+    b.setAttribute("aria-pressed",i===selRel?"true":"false");
+    b.addEventListener("click",()=>{selRel=i;renderLookup();});
+    row.appendChild(b);
+  });
+  const rel=o.rels[selRel];
+  drawMizuhiki(o.kind,o.name+"の水引："+o.mizuhiki);
+  $("answer").innerHTML=
+    '<div class="amount">'+amountLabel(rel[1],rel[2])+' <small>'+o.name+'・'+rel[0]+'への目安</small></div>'+
+    '<dl class="kv"><dt>表書き</dt><dd class="omote serif"></dd>'+
+    '<dt>水引</dt><dd class="mz"></dd></dl>'+
+    '<p class="note"></p>'+
+    '<div class="toolbar"><button class="btn ghost" type="button" id="toLedger">この内容で台帳に記す</button></div>';
+  $("answer").querySelector(".omote").textContent=o.omote;
+  $("answer").querySelector(".mz").textContent=o.mizuhiki;
+  $("answer").querySelector(".note").textContent=o.note;
+  $("toLedger").addEventListener("click",()=>{
+    $("tab-ledger").click();
+    $("fOcc").value=o.id;
+    $("fAmount").value=rel[1]===rel[2]?rel[1]:rel[1];
+    $("fWho").focus();
+  });
+}
+
+/* 台帳 */
+function renderStatus(){
+  const points=state.quizCorrect+state.entries.length*2;
+  $("stRank").textContent=rankFor(points);
+  $("stLedger").textContent=state.entries.length;
+  $("stQuiz").textContent=state.quizCorrect;
+  $("stBest").textContent=state.quizBest===null?"—":state.quizBest+" / 10";
+}
+function renderLedger(){
+  const q=$("search").value.trim();
+  const year=new Date().getFullYear();
+  const ty=totalsByYear(state.entries,year);
+  const all=state.entries.reduce((a,e)=>a+e.amount,0);
+  $("totals").innerHTML=
+    '<span class="pill">'+year+'年 <b>'+yen(ty.sum)+'</b>（'+ty.count+'件）</span>'+
+    '<span class="pill">通算 <b>'+yen(all)+'</b>（'+state.entries.length+'件）</span>';
+  const box=$("entriesBox");
+  const list=state.entries.slice().sort((a,b)=>b.date.localeCompare(a.date))
+    .filter(e=>!q||e.who.includes(q)||e.memo.includes(q));
+  if(!list.length){
+    box.innerHTML='<div class="empty">'+(state.entries.length?"探しものは見つかりませんでした。":"まだ記録がありません。上の欄から最初の一件を記してみてください。")+'</div>';
+    return;
+  }
+  const ul=document.createElement("ul");ul.className="entries";
+  for(const e of list){
+    const li=document.createElement("li");
+    li.innerHTML='<span class="d"></span><span><span class="who"></span> <span class="occ"></span><span class="memo"></span></span>'+
+      '<span class="amt"></span><button class="del" type="button" aria-label="この記録を消す">消す</button>';
+    li.querySelector(".d").textContent=e.date;
+    li.querySelector(".who").textContent=e.who;
+    li.querySelector(".occ").textContent=occById(e.occ).name;
+    li.querySelector(".memo").textContent=e.memo;
+    li.querySelector(".amt").textContent=yen(e.amount);
+    li.querySelector(".del").addEventListener("click",()=>{
+      const idx=state.entries.findIndex(x=>x.id===e.id);
+      if(idx<0)return;
+      const removed=state.entries.splice(idx,1)[0];
+      if(save()){renderLedger();renderStatus();
+        showToast("記録を消しました。",()=>{state.entries.splice(idx,0,removed);save();renderLedger();renderStatus();});}
+      else state.entries.splice(idx,0,removed);
+    });
+    ul.appendChild(li);
+  }
+  box.innerHTML="";box.appendChild(ul);
+}
+$("ledgerForm").addEventListener("submit",ev=>{
+  ev.preventDefault();
+  const date=$("fDate").value,who=$("fWho").value.trim(),occ=$("fOcc").value;
+  const amount=Number($("fAmount").value),memo=$("fMemo").value.trim();
+  const err=$("formErr");
+  if(!date){err.textContent="日付を入れてください。";return;}
+  if(!who){err.textContent="相手の名前を入れてください。";$("fWho").focus();return;}
+  if(!Number.isFinite(amount)||amount<=0){err.textContent="金額を1円以上で入れてください。";$("fAmount").focus();return;}
+  err.textContent="";
+  state.entries.push({id:"e"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+    date,who:who.slice(0,40),occ,amount:Math.round(amount),memo:memo.slice(0,80)});
+  if(save()){renderLedger();renderStatus();showToast(who+"への記録を台帳に記しました。",null);
+    $("fWho").value="";$("fAmount").value="";$("fMemo").value="";}
+  else state.entries.pop();
+});
+$("search").addEventListener("input",renderLedger);
+$("exportBtn").addEventListener("click",()=>{
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="shugi-cho.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+});
+$("importBtn").addEventListener("click",()=>$("importFile").click());
+$("importFile").addEventListener("change",()=>{
+  const f=$("importFile").files[0];if(!f)return;
+  f.text().then(t=>{
+    const incoming=sanitizeState(JSON.parse(t));
+    const before=JSON.stringify(state);
+    const ids=new Set(state.entries.map(e=>e.id));
+    let added=0;
+    for(const e of incoming.entries)if(!ids.has(e.id)){state.entries.push(e);added++;}
+    state.quizCorrect=Math.max(state.quizCorrect,incoming.quizCorrect);
+    if(save()){renderLedger();renderStatus();showToast(added+"件を読み込みました。",null);}
+    else state=sanitizeState(JSON.parse(before));
+  }).catch(()=>showToast("読み込めませんでした。祝儀帖のJSONか確認してください。",null));
+  $("importFile").value="";
+});
+
+/* 稽古 */
+let quiz=null,qi=0,qScore=0,qAnswered=false;
+function renderQuizStart(){
+  $("quizBox").innerHTML='<p class="progress">自己ベスト '+(state.quizBest===null?"—":state.quizBest+" / 10")+
+    ' ・ 正解の通算 '+state.quizCorrect+'</p>'+
+    '<button class="btn" type="button" id="quizStart">10問の稽古を始める</button>';
+  $("quizStart").addEventListener("click",()=>{
+    quiz=buildQuiz(state.weak);qi=0;qScore=0;renderQuestion();
+  });
+}
+function renderQuestion(){
+  qAnswered=false;
+  const q=quiz[qi];
+  $("quizBox").innerHTML='<p class="progress">'+(qi+1)+' / 10 問 ・ 正解 '+qScore+'</p>'+
+    '<p class="quiz-q serif"></p><div class="choices"></div><div class="feedback" aria-live="polite"></div>';
+  $("quizBox").querySelector(".quiz-q").textContent=q.q;
+  const box=$("quizBox").querySelector(".choices");
+  q.choices.forEach((c,i)=>{
+    const b=document.createElement("button");b.type="button";b.textContent=(i+1)+". "+c;
+    b.addEventListener("click",()=>answer(i));
+    box.appendChild(b);
+  });
+}
+function answer(i){
+  if(qAnswered)return;qAnswered=true;
+  const q=quiz[qi],ok=q.choices[i]===q.answer;
+  const btns=$("quizBox").querySelectorAll(".choices button");
+  btns.forEach((b,j)=>{
+    b.disabled=true;
+    if(q.choices[j]===q.answer)b.classList.add("correct");
+    else if(j===i)b.classList.add("wrong");
+  });
+  if(ok){qScore++;state.quizCorrect++;state.weak[q.occ]=Math.max(0,(state.weak[q.occ]||0)-1);}
+  else state.weak[q.occ]=Math.min(20,(state.weak[q.occ]||0)+1);
+  save();renderStatus();
+  const fb=$("quizBox").querySelector(".feedback");
+  fb.innerHTML='<p></p><button class="btn" type="button" id="quizNext">'+(qi+1<10?"次の問題へ":"結果を見る")+'</button>';
+  fb.querySelector("p").textContent=(ok?"正解です。":"惜しい。正解は「"+q.answer+"」。")+q.why;
+  $("quizNext").addEventListener("click",()=>{
+    qi++;
+    if(qi<10)renderQuestion();
+    else{
+      const best=state.quizBest===null||qScore>state.quizBest;
+      if(best)state.quizBest=qScore;
+      save();renderStatus();
+      $("quizBox").innerHTML='<p class="quiz-q serif">稽古おわり：'+qScore+' / 10 問正解</p>'+
+        '<p class="sub">'+(qScore===10?"見事です。作法が身についています。":qScore>=7?"よく覚えています。間違えた場面は次に優先して出ます。":"間違えた場面は次に優先して出ます。もう一巡どうぞ。")+
+        (best?" 自己ベスト更新です。":"")+'</p>'+
+        '<button class="btn" type="button" id="quizAgain">もう一度稽古する</button>';
+      $("quizAgain").addEventListener("click",()=>{quiz=buildQuiz(state.weak);qi=0;qScore=0;renderQuestion();});
+    }
+  });
+  $("quizNext").focus();
+}
+document.addEventListener("keydown",ev=>{
+  if($("panel-quiz").hidden||!quiz||qAnswered)return;
+  const n=Number(ev.key);
+  if(n>=1&&n<=4&&quiz[qi]&&n<=quiz[qi].choices.length)answer(n-1);
+});
+
+/* トースト */
+let toastTimer=null,undoFn=null;
+function showToast(msg,undo){
+  $("toastMsg").textContent=msg;undoFn=undo;
+  $("toastUndo").style.display=undo?"":"none";
+  $("toast").classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>$("toast").classList.remove("show"),6000);
+}
+$("toastUndo").addEventListener("click",()=>{
+  if(undoFn)undoFn();undoFn=null;$("toast").classList.remove("show");
+});
+
+/* 初期化 */
+for(const o of OCCASIONS){
+  const opt=document.createElement("option");opt.value=o.id;opt.textContent=o.name;
+  $("fOcc").appendChild(opt);
+}
+$("fDate").value=new Date().toISOString().slice(0,10);
+renderLookup();renderLedger();renderQuizStart();renderStatus();
+</script>
+<script src="https://studysaltmuse.github.io/rating.js" defer></script>
+</body>
+</html>
