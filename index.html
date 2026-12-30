@@ -89,6 +89,23 @@ ul.entries .memo{color:var(--ink-2);font-size:.9rem;display:block}
 ul.entries .amt{margin-left:auto;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 ul.entries .del{min-width:48px;min-height:48px;border:1px solid var(--outline);background:var(--surface-2);
   border-radius:var(--r-s);cursor:pointer;color:var(--ink-2)}
+.dir-badge{display:inline-block;border:1px solid var(--outline);border-radius:999px;padding:1px 9px;font-size:.8rem;color:var(--ink-2);margin-left:6px}
+.dir-badge.in{border-color:var(--kin);color:#7a5a1e;background:#fbf3df}
+.people{margin-top:18px}
+.people h3{margin:0 0 8px;font-size:1.05rem}
+.person{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;width:100%;text-align:left;min-height:48px;
+  border:none;border-top:1px solid var(--outline);background:none;cursor:pointer;padding:10px 4px;color:var(--ink)}
+.person .pname{font-weight:700}
+.person .pmeta{color:var(--ink-2);font-size:.9rem;font-variant-numeric:tabular-nums}
+.return-box{margin-top:22px;border-top:1px solid var(--outline);padding-top:18px}
+.return-box h3{margin:0 0 4px;font-size:1.05rem}
+.return-form{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin-top:12px}
+.return-form label{display:block;font-size:.9rem;color:var(--ink-2)}
+.return-form input,.return-form select{width:100%;min-height:48px;margin-top:4px;padding:8px 12px;
+  border:1px solid var(--outline);border-radius:var(--r-s);background:#fff;color:var(--ink)}
+.return-out{margin-top:14px;background:var(--surface-3);border-radius:var(--r-m);padding:14px 16px}
+.return-out .big{font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums}
+@media (max-width:560px){.return-form{grid-template-columns:1fr}}
 .empty{color:var(--ink-2);text-align:center;padding:28px 12px;border:1px dashed var(--outline);
   border-radius:var(--r-m);margin-top:16px}
 .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
@@ -148,17 +165,28 @@ footer a{display:inline-block;padding:12px 8px;min-height:48px}
     <div class="rel-row" id="relRow" role="group" aria-label="相手との関係"></div>
     <div class="answer" id="answer" aria-live="polite"></div>
     <p class="disclaimer">相場は一般的な目安です。地域・家風・相手との付き合い方で変わります。以前もらった額や、周りの人と揃えることも大切な判断材料です。</p>
+    <div class="return-box">
+      <h3 class="serif">お返しの目安</h3>
+      <p class="sub">もらった額を入れると、半返しと3分の1返しの目安（1,000円単位）と表書きが出ます。台帳に「もらった」と記した記録にも同じ目安が付きます。</p>
+      <div class="return-form">
+        <label>もらった額（円）<input type="number" id="rAmount" min="0" step="1000" inputmode="numeric" placeholder="30000"></label>
+        <label>場面<select id="rOcc"></select></label>
+        <button class="btn" type="button" id="rCalc">目安を出す</button>
+      </div>
+      <div class="return-out" id="rOut" aria-live="polite">額を入れて「目安を出す」を押してください。</div>
+    </div>
   </div>
 </section>
 
 <section class="panel" id="panel-ledger" role="tabpanel" aria-labelledby="tab-ledger" hidden>
   <div class="card">
-    <h2 class="serif">出した記録の台帳</h2>
-    <p class="sub">誰に・何の折に・いくら出したかを残しておくと、次の折に迷いません。記録はこのブラウザに保存されます。</p>
+    <h2 class="serif">出した・もらった記録の台帳</h2>
+    <p class="sub">誰に・何の折に・いくら出したか（もらったか）を残しておくと、次の折に迷いません。「もらった」記録にはお返しの目安が付き、相手ごとの前回も下にまとまります。記録はこのブラウザに保存されます。</p>
     <form class="ledger" id="ledgerForm" novalidate>
       <label>日付<input type="date" id="fDate" required></label>
       <label>相手<input type="text" id="fWho" placeholder="例：田中さん" maxlength="40" required></label>
       <label>場面<select id="fOcc"></select></label>
+      <label>出した／もらった<select id="fDir"><option value="out">出した</option><option value="in">もらった</option></select></label>
       <label>金額（円）<input type="number" id="fAmount" min="0" step="1000" inputmode="numeric" placeholder="30000" required></label>
       <label class="full">メモ（任意）<input type="text" id="fMemo" placeholder="例：連名で出した／お返しはタオル" maxlength="80"></label>
       <div class="full"><button class="btn" type="submit">台帳に記す</button>
@@ -171,6 +199,7 @@ footer a{display:inline-block;padding:12px 8px;min-height:48px}
       <button class="btn ghost" id="importBtn" type="button">JSONを読み込む</button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
+    <div class="people" id="peopleBox"></div>
     <div id="entriesBox"></div>
   </div>
 </section>
@@ -227,16 +256,20 @@ function occById(id){return OCCASIONS.find(o=>o.id===id)||null;}
 function sanitizeState(raw){
   const s={entries:[],quizCorrect:0,quizBest:null,weak:{}};
   if(!raw||typeof raw!=="object")return s;
+  const seenIds=new Set();
   if(Array.isArray(raw.entries)){
     for(const e of raw.entries.slice(0,1000)){
       if(!e||typeof e!=="object")continue;
       const who=typeof e.who==="string"?e.who.trim().slice(0,40):"";
-      const date=typeof e.date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)?e.date:"";
+      const date=typeof e.date==="string"&&isRealDate(e.date)?e.date:"";
       const occ=occById(e.occ)?e.occ:"";
       const amount=Number.isFinite(e.amount)?Math.max(0,Math.min(10000000,Math.round(e.amount))):-1;
       if(!who||!date||!occ||amount<0)continue;
-      s.entries.push({id:typeof e.id==="string"&&e.id?e.id:"e"+Math.random().toString(36).slice(2,9),
-        date,who,occ,amount,memo:typeof e.memo==="string"?e.memo.slice(0,80):""});
+      let id=typeof e.id==="string"&&e.id?e.id.slice(0,60):"e"+Math.random().toString(36).slice(2,9);
+      if(seenIds.has(id))id=id+"-"+s.entries.length;
+      seenIds.add(id);
+      s.entries.push({id,date,who,occ,amount,dir:e.dir==="in"?"in":"out",
+        memo:typeof e.memo==="string"?e.memo.slice(0,80):""});
     }
   }
   if(Number.isFinite(raw.quizCorrect))s.quizCorrect=Math.max(0,Math.min(100000,Math.floor(raw.quizCorrect)));
@@ -244,6 +277,39 @@ function sanitizeState(raw){
   if(raw.weak&&typeof raw.weak==="object")
     for(const o of OCCASIONS)if(Number.isFinite(raw.weak[o.id]))s.weak[o.id]=Math.max(0,Math.min(20,Math.floor(raw.weak[o.id])));
   return s;
+}
+function isRealDate(d){
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d);if(!m)return false;
+  const y=+m[1],mo=+m[2],da=+m[3];
+  if(mo<1||mo>12||da<1||da>31)return false;
+  const dt=new Date(Date.UTC(y,mo-1,da));
+  return dt.getUTCFullYear()===y&&dt.getUTCMonth()===mo-1&&dt.getUTCDate()===da;
+}
+function roundGift(n){return Math.max(1000,Math.round(n/1000)*1000);}
+function returnGuide(amount,occId){
+  const o=occById(occId);
+  if(!o||!Number.isFinite(amount)||amount<=0)return null;
+  const half=roundGift(amount/2),third=roundGift(amount/3);
+  let omote,note;
+  if(o.kind==="cho"){omote="志（満中陰志など、地域により異なる）";
+    note="香典返しは半返しが目安で、四十九日（満中陰）の頃に品物で返すのが一般的です。表書きは地域差が大きいので、葬儀社や親族に確認を。";}
+  else if(o.id==="recovery"){omote="快気祝";
+    note="お見舞いへのお返しは半返し〜3分の1返しが目安。全快してから、消えもの（食品・タオルなど）で返すことが多いです。";}
+  else if(o.id==="season"){omote="御礼（お返しは品物で）";
+    note="お中元・お歳暮へのお返しは、半返し程度の品物か、次節の挨拶で返すのが一般的です。現金は避けます。";}
+  else{omote="内祝";
+    note="お祝いへのお返し（内祝）は半返し〜3分の1返しが目安。結婚は披露宴の引き出物で兼ねることも多く、出産は生後1か月頃までに。";}
+  return {half,third,omote,note};
+}
+function peopleSummary(entries){
+  const map=new Map();
+  for(const e of entries){
+    let p=map.get(e.who);
+    if(!p){p={who:e.who,outCount:0,outSum:0,inCount:0,inSum:0,last:null};map.set(e.who,p);}
+    if(e.dir==="in"){p.inCount++;p.inSum+=e.amount;}else{p.outCount++;p.outSum+=e.amount;}
+    if(!p.last||e.date>p.last.date)p.last=e;
+  }
+  return [...map.values()].sort((a,b)=>b.last.date.localeCompare(a.last.date)||a.who.localeCompare(b.who,"ja"));
 }
 function totalsByYear(entries,year){
   let sum=0,count=0;
@@ -292,7 +358,7 @@ function buildQuiz(weak,rng){
   return qs;
 }
 function shuffle(a,rng){const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;}
-if(typeof module!=="undefined")module.exports={OCCASIONS,RANKS,rankFor,yen,amountLabel,occById,sanitizeState,totalsByYear,buildQuiz};
+if(typeof module!=="undefined")module.exports={OCCASIONS,RANKS,rankFor,yen,amountLabel,occById,sanitizeState,totalsByYear,buildQuiz,isRealDate,returnGuide,peopleSummary};
 </script>
 <script>
 "use strict";
@@ -383,11 +449,14 @@ function renderStatus(){
 function renderLedger(){
   const q=$("search").value.trim();
   const year=new Date().getFullYear();
-  const ty=totalsByYear(state.entries,year);
-  const all=state.entries.reduce((a,e)=>a+e.amount,0);
+  const outE=state.entries.filter(e=>e.dir!=="in"),inE=state.entries.filter(e=>e.dir==="in");
+  const ty=totalsByYear(outE,year),tyIn=totalsByYear(inE,year);
+  const all=outE.reduce((a,e)=>a+e.amount,0);
   $("totals").innerHTML=
-    '<span class="pill">'+year+'年 <b>'+yen(ty.sum)+'</b>（'+ty.count+'件）</span>'+
-    '<span class="pill">通算 <b>'+yen(all)+'</b>（'+state.entries.length+'件）</span>';
+    '<span class="pill">'+year+'年 出した <b>'+yen(ty.sum)+'</b>（'+ty.count+'件）</span>'+
+    '<span class="pill">'+year+'年 もらった <b>'+yen(tyIn.sum)+'</b>（'+tyIn.count+'件）</span>'+
+    '<span class="pill">通算 出した <b>'+yen(all)+'</b>（'+outE.length+'件）</span>';
+  renderPeople();
   const box=$("entriesBox");
   const list=state.entries.slice().sort((a,b)=>b.date.localeCompare(a.date))
     .filter(e=>!q||e.who.includes(q)||e.memo.includes(q));
@@ -398,12 +467,18 @@ function renderLedger(){
   const ul=document.createElement("ul");ul.className="entries";
   for(const e of list){
     const li=document.createElement("li");
-    li.innerHTML='<span class="d"></span><span><span class="who"></span> <span class="occ"></span><span class="memo"></span></span>'+
+    li.innerHTML='<span class="d"></span><span><span class="who"></span><span class="dir-badge"></span> <span class="occ"></span><span class="memo"></span></span>'+
       '<span class="amt"></span><button class="del" type="button" aria-label="この記録を消す">消す</button>';
     li.querySelector(".d").textContent=e.date;
     li.querySelector(".who").textContent=e.who;
     li.querySelector(".occ").textContent=occById(e.occ).name;
-    li.querySelector(".memo").textContent=e.memo;
+    const badge=li.querySelector(".dir-badge");
+    badge.textContent=e.dir==="in"?"もらった":"出した";
+    if(e.dir==="in")badge.classList.add("in");
+    let memo=e.memo;
+    if(e.dir==="in"){const g=returnGuide(e.amount,e.occ);
+      if(g)memo=(memo?memo+" ／ ":"")+"お返し目安：半返し "+yen(g.half)+"・3分の1 "+yen(g.third)+"（表書き「"+g.omote+"」）";}
+    li.querySelector(".memo").textContent=memo;
     li.querySelector(".amt").textContent=yen(e.amount);
     li.querySelector(".del").addEventListener("click",()=>{
       const idx=state.entries.findIndex(x=>x.id===e.id);
@@ -417,6 +492,24 @@ function renderLedger(){
   }
   box.innerHTML="";box.appendChild(ul);
 }
+function renderPeople(){
+  const box=$("peopleBox");box.innerHTML="";
+  const people=peopleSummary(state.entries);
+  if(!people.length)return;
+  const h=document.createElement("h3");h.className="serif";h.textContent="相手ごと（押すとその人の記録だけ表示）";
+  box.appendChild(h);
+  for(const p of people.slice(0,30)){
+    const b=document.createElement("button");b.type="button";b.className="person";
+    const last=p.last;
+    b.innerHTML='<span class="pname"></span><span class="pmeta"></span>';
+    b.querySelector(".pname").textContent=p.who;
+    b.querySelector(".pmeta").textContent=
+      "出した "+p.outCount+"件 "+yen(p.outSum)+" ／ もらった "+p.inCount+"件 "+yen(p.inSum)+
+      " ／ 前回 "+last.date+" "+occById(last.occ).name+" "+(last.dir==="in"?"もらった ":"出した ")+yen(last.amount);
+    b.addEventListener("click",()=>{$("search").value=p.who;renderLedger();$("search").focus();});
+    box.appendChild(b);
+  }
+}
 $("ledgerForm").addEventListener("submit",ev=>{
   ev.preventDefault();
   const date=$("fDate").value,who=$("fWho").value.trim(),occ=$("fOcc").value;
@@ -426,9 +519,10 @@ $("ledgerForm").addEventListener("submit",ev=>{
   if(!who){err.textContent="相手の名前を入れてください。";$("fWho").focus();return;}
   if(!Number.isFinite(amount)||amount<=0){err.textContent="金額を1円以上で入れてください。";$("fAmount").focus();return;}
   err.textContent="";
+  const dir=$("fDir").value==="in"?"in":"out";
   state.entries.push({id:"e"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
-    date,who:who.slice(0,40),occ,amount:Math.round(amount),memo:memo.slice(0,80)});
-  if(save()){renderLedger();renderStatus();showToast(who+"への記録を台帳に記しました。",null);
+    date,who:who.slice(0,40),occ,amount:Math.round(amount),dir,memo:memo.slice(0,80)});
+  if(save()){renderLedger();renderStatus();showToast(who+(dir==="in"?"からもらった記録":"への記録")+"を台帳に記しました。",null);
     $("fWho").value="";$("fAmount").value="";$("fMemo").value="";}
   else state.entries.pop();
 });
@@ -448,6 +542,8 @@ $("importFile").addEventListener("change",()=>{
     let added=0;
     for(const e of incoming.entries)if(!ids.has(e.id)){state.entries.push(e);added++;}
     state.quizCorrect=Math.max(state.quizCorrect,incoming.quizCorrect);
+    if(incoming.quizBest!==null)state.quizBest=state.quizBest===null?incoming.quizBest:Math.max(state.quizBest,incoming.quizBest);
+    for(const o of OCCASIONS)state.weak[o.id]=Math.max(state.weak[o.id]||0,incoming.weak[o.id]||0);
     if(save()){renderLedger();renderStatus();showToast(added+"件を読み込みました。",null);}
     else state=sanitizeState(JSON.parse(before));
   }).catch(()=>showToast("読み込めませんでした。祝儀帖のJSONか確認してください。",null));
@@ -486,9 +582,11 @@ function answer(i){
     if(q.choices[j]===q.answer)b.classList.add("correct");
     else if(j===i)b.classList.add("wrong");
   });
+  const beforeQuiz=JSON.stringify({c:state.quizCorrect,w:state.weak});
   if(ok){qScore++;state.quizCorrect++;state.weak[q.occ]=Math.max(0,(state.weak[q.occ]||0)-1);}
   else state.weak[q.occ]=Math.min(20,(state.weak[q.occ]||0)+1);
-  save();renderStatus();
+  if(!save()){const b=JSON.parse(beforeQuiz);state.quizCorrect=b.c;state.weak=b.w;if(ok)qScore--;}
+  renderStatus();
   const fb=$("quizBox").querySelector(".feedback");
   fb.innerHTML='<p></p><button class="btn" type="button" id="quizNext">'+(qi+1<10?"次の問題へ":"結果を見る")+'</button>';
   fb.querySelector("p").textContent=(ok?"正解です。":"惜しい。正解は「"+q.answer+"」。")+q.why;
@@ -531,8 +629,20 @@ $("toastUndo").addEventListener("click",()=>{
 for(const o of OCCASIONS){
   const opt=document.createElement("option");opt.value=o.id;opt.textContent=o.name;
   $("fOcc").appendChild(opt);
+  const opt2=document.createElement("option");opt2.value=o.id;opt2.textContent=o.name;
+  $("rOcc").appendChild(opt2);
 }
-$("fDate").value=new Date().toISOString().slice(0,10);
+$("rCalc").addEventListener("click",()=>{
+  const amount=Number($("rAmount").value),g=returnGuide(amount,$("rOcc").value);
+  const out=$("rOut");
+  if(!g){out.textContent="もらった額を1円以上で入れてください。";$("rAmount").focus();return;}
+  out.innerHTML='<div class="big">半返し '+yen(g.half)+' ／ 3分の1返し '+yen(g.third)+'</div>'+
+    '<div>表書きの目安：<span class="omote serif"></span></div><p class="note" style="margin-top:10px"></p>';
+  out.querySelector(".omote").textContent=g.omote;
+  out.querySelector(".note").textContent=g.note;
+});
+const nowD=new Date();
+$("fDate").value=nowD.getFullYear()+"-"+String(nowD.getMonth()+1).padStart(2,"0")+"-"+String(nowD.getDate()).padStart(2,"0");
 renderLookup();renderLedger();renderQuizStart();renderStatus();
 </script>
 <script src="https://studysaltmuse.github.io/rating.js" defer></script>
